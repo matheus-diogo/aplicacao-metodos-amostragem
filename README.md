@@ -1,62 +1,67 @@
-# Aplicação de métodos de amostragem
+# Aplicação de Métodos de Amostragem
 
-Projeto prático da disciplina de **Amostragem 1**, do Bacharelado em Estatística da Universidade Federal da Paraíba (UFPB).
+Projeto prático da disciplina **Amostragem 1** do curso de Bacharelado em Estatística da **Universidade Federal da Paraíba (UFPB)**, desenvolvido em R.
 
-**Autores:** Matheus Diogo Rocha da Silva e Matheus Pereira Costa  
-**Docente:** Hemílio Fernandes Campos Coêlho
+O projeto aplica diferentes planos amostrais e tipos de estimadores a uma população de 3 000 domicílios, compara os resultados em uma única amostra e por simulação de Monte Carlo, e encerra com uma recomendação técnica para a escolha do levantamento amostral.
 
-## Sobre o projeto
+- **Autores:** Matheus Diogo Rocha da Silva e Matheus Pereira Costa
+- **Docente:** Hemílio Fernandes Campos Coêlho
 
-O objetivo é aplicar e comparar diferentes planos amostrais e estimadores para estimar a **despesa mensal com alimentação** de uma população de 3000 domicílios. O tamanho amostral planejado é de 300 domicílios.
+## Objetivo
 
-**Planos amostrais**
-
-- Amostragem aleatória simples (AAS)
-- Amostragem sistemática (AS)
-- Amostragem de Bernoulli (BE)
-- Amostragem com probabilidade proporcional ao tamanho (PPT)
-- Amostragem estratificada (AE), com alocação proporcional e de Neyman
-- Amostragem por conglomerados (AC) em um estágio
-
-**Estimadores**
-
-- Expansão / Horvitz–Thompson (HT)
-- Hansen–Hurwitz (HH)
-- Razão
-- Regressão
-
-O projeto inclui ainda uma simulação de Monte Carlo com 1000 repetições para cada combinação de plano (AAS, AS, BE e PPT) e estimador.
-
-## Estrutura do repositório
-
-| Arquivo | Conteúdo |
-|---|---|
-| `ImplementaçãoComputacional.ipynb` | Código em R com todas as análises |
-| `PopulaçãoProjeto.csv` | Base de dados da população |
-| `Relatório.pdf` | Relatório completo do projeto |
+Estimar a despesa mensal com alimentação dos domicílios de uma área urbana, comparando a precisão de cada combinação de plano amostral e estimador em relação à amostragem aleatória simples (AAS) de mesmo tamanho. O tamanho amostral planejado é de 300 domicílios.
 
 ## Base de dados
 
-| Variável | Descrição |
-|---|---|
-| `id` | Identificador do domicílio |
-| `y` | Despesa mensal com alimentação (R$) no levantamento atual |
-| `x` | Despesa mensal com alimentação (R$) no ano anterior |
-| `tam` | Número de moradores |
-| `estrato` | Faixa de renda domiciliar per capita |
-| `congl` | Quadra do domicílio |
+A população é conhecida (fins didáticos) e está no arquivo `PopulaçãoProjeto.csv`, com 3 000 linhas e as variáveis:
+
+| Variável  | Tipo      | Descrição                                                        |
+|-----------|-----------|------------------------------------------------------------------|
+| `id`      | Texto     | Identificador único do domicílio no cadastro                     |
+| `y`       | Numérico  | Despesa mensal com alimentação do ano atual (R$), variável de interesse |
+| `x`       | Numérico  | Despesa mensal com alimentação do ano anterior (R$), variável auxiliar |
+| `tam`     | Inteiro   | Número de moradores, medida de tamanho para a PPT                |
+| `estrato` | Texto     | Faixa de renda domiciliar mensal per capita (R$)                 |
+| `congl`   | Texto     | Quadra em que o domicílio se localiza                            |
+
+## Planos amostrais e estimadores
+
+| Plano amostral                              | Estimador                    |
+|---------------------------------------------|------------------------------|
+| Amostragem aleatória simples (AAS)          | Expansão (HT), razão, regressão |
+| Amostragem sistemática (AS), com e sem ordenação por `x` | HT, variância por diferenças sucessivas |
+| Amostragem de Bernoulli (BE)                | Horvitz--Thompson (HT)       |
+| Amostragem com probabilidade proporcional ao tamanho (PPT) com reposição | Hansen--Hurwitz (HH) |
+| Amostragem estratificada (AE), alocações igual, proporcional e de Neyman | HT |
+| Amostragem por conglomerados em um estágio  | Razão baseado no tamanho dos conglomerados |
+
+## Conteúdo do notebook
+
+O arquivo `ImplementaçãoComputacional.ipynb` reúne todo o código, na seguinte ordem:
+
+1. Importação das bibliotecas e da base de dados, fixação da semente e dos tamanhos populacional e amostral.
+2. Caracterização da população: parâmetros de referência e relações entre `y`, `x` e `tam`.
+3. AAS e AS (ordem original e ordenada por `x`).
+4. Amostragem de Bernoulli e PPT com reposição, incluindo o efeito do plano amostral (EPA) estimado.
+5. Estimadores de razão e de regressão sob AAS, comparação com o estimador de expansão e verificação da condição populacional para o estimador de razão.
+6. Estudo de simulação de Monte Carlo (10 000 repetições por combinação de plano e estimador), com viés, variância, EQM, erro de Monte Carlo e cobertura dos ICs de 95%, além da distribuição exata da AS.
+7. Planejamento da amostra estratificada: medidas por estrato, decomposição da variância e alocações igual, proporcional e de Neyman.
+8. Seleção e análise das amostras estratificadas.
+9. Amostragem por conglomerados em um estágio.
+10. Síntese dos resultados e gráfico comparativo das estimativas e intervalos de confiança.
 
 ## Como reproduzir
 
 ### Requisitos
 
 - [R](https://www.r-project.org/)
-- Jupyter com o kernel [IRkernel](https://irkernel.github.io/)
 - Pacotes `TeachingSampling` e `dplyr`
+- Para executar o notebook: [Jupyter](https://jupyter.org/) com o kernel R ([IRkernel](https://irkernel.github.io/)), ou outro ambiente que execute notebooks com R
+
+### Instalação dos pacotes
 
 ```r
-install.packages(c("TeachingSampling", "dplyr", "IRkernel"))
-IRkernel::installspec()
+install.packages(c("TeachingSampling", "dplyr"))
 ```
 
 ### Execução
@@ -68,31 +73,43 @@ IRkernel::installspec()
    cd aplicacao-metodos-amostragem
    ```
 
-2. Abra o arquivo `ImplementaçãoComputacional.ipynb` no Jupyter.
-3. Mantenha o arquivo `PopulaçãoProjeto.csv` na mesma pasta do notebook.
-4. Reinicie o kernel e execute todas as células em ordem (**Restart & Run All**).
+2. Mantenha o arquivo `PopulaçãoProjeto.csv` na mesma pasta do notebook, pois ele é lido com caminho relativo.
+3. Abra `ImplementaçãoComputacional.ipynb` e execute as células em ordem, de cima para baixo.
 
-A semente utilizada é `202553574`. Executar as células fora de ordem altera a sequência aleatória e, portanto, os resultados.
+### Reprodutibilidade
+
+A semente aleatória é fixada no início do notebook:
+
+```r
+set.seed(202553574)
+```
+
+Como as seleções e a simulação consomem números aleatórios em sequência, os resultados só são idênticos aos do relatório se as células forem executadas na ordem original e sem reexecuções parciais.
 
 ## Principais resultados
 
-A média populacional verdadeira de `y` é **R$ 1.262,59**.
+- Sob AAS, os estimadores de **razão** e de **regressão** superaram o estimador de expansão, com ganhos teóricos de eficiência de cerca de 133% e 226%, respectivamente.
+- A **regressão** apresentou o menor EQM entre os estimadores sob AAS na simulação.
+- A **BE** teve EPA muito superior a 1 (cerca de 6), ou seja, foi bem menos eficiente que a AAS.
+- A **AE** com alocação de Neyman tende a ser um pouco mais precisa que a proporcional, e ambas melhoram a AAS.
+- A **AC** em um estágio foi menos eficiente que a AAS de mesmo tamanho, mas tem a vantagem do menor custo de campo.
+- **Recomendação técnica:** AAS associada ao estimador de regressão, usando a despesa do ano anterior como variável auxiliar.
 
-| Plano | Estimador | Estimativa (R$) | EP (R$) | CV (%) | EPA |
-|---|---|---:|---:|---:|---:|
-| AAS | Expansão | 1.338,57 | 31,77 | 2,37 | 1,0000 |
-| AAS | Razão | 1.215,34 | 19,53 | 1,61 | — |
-| AAS | Regressão | 1.251,18 | 15,95 | 1,27 | — |
-| AS (ordem original) | Expansão | 1.209,92 | 29,48 | 2,44 | 0,8611 |
-| AS (ordenada por x) | Expansão | 1.253,79 | 15,93 | 1,27 | 0,2513 |
-| BE | HT | 1.255,05 | 75,07 | 5,98 | 5,5837 |
-| PPT com reposição | HH | 1.224,18 | 24,92 | 2,04 | 0,6152 |
-| AE (proporcional) | HT | 1.238,23 | 26,80 | 2,16 | 0,7116 |
-| AE (Neyman) | HT | 1.317,28 | 26,76 | 2,03 | 0,7097 |
-| AC (um estágio) | Razão | 1.266,69 | 55,37 | 4,37 | 3,0378 |
+Os resultados completos, com tabelas e discussão, estão no relatório do projeto.
 
-Os valores de EP, CV e EPA são estimados a partir de uma única amostra por plano. O EPA usa como referência a AAS com estimador de expansão.
+## Estrutura do repositório
 
-## Conclusão
+```
+.
+├── ImplementaçãoComputacional.ipynb   # código em R
+├── PopulaçãoProjeto.csv               # base de dados da população
+├── relatorio_amostragem.tex           # relatório em LaTeX
+└── README.md
+```
 
-Para um próximo levantamento, a recomendação é a **AAS sem reposição com estimador de regressão**, usando a despesa do ano anterior como variável auxiliar. Essa combinação teve alta precisão (CV estimado de 1,27%) e um procedimento convencional de estimação da variância.
+## Referências
+
+- SILVA, P. L. N.; BIANCHINI, Z. M.; DIAS, A. J. *Amostragem: teoria e prática usando R*. Rio de Janeiro, 2021. Disponível em: <https://amostragemcomr.github.io/livro/>.
+- GUTIÉRREZ, H. A. *TeachingSampling: selection of samples and parameter estimation in finite population*. R package, versão 4.1.1, 2020.
+- WICKHAM, H. et al. *dplyr: a grammar of data manipulation*. R package, 2023.
+- R CORE TEAM. *R: a language and environment for statistical computing*. Vienna: R Foundation for Statistical Computing, 2025.
